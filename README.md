@@ -6,8 +6,11 @@ and logging-channel contract.
 ## Contents
 
 - [`skills/precono/SKILL.md`](skills/precono/SKILL.md) — teaches coding agents
-  to use the `precono` CLI, the `precono-mcp` MCP server, the `precono-lsp`
-  language server, SARIF import/export and CI-native outputs.
+  to use the `precono` CLI (including `run`, `collect --from`, `report`,
+  baseline/delta scoping, classification redaction, `fix --diff/--verify` and
+  `profile`), the `precono-mcp` MCP server (including workspace checks,
+  budgeted context and consent-gated safe repair), the `precono-lsp` language
+  server, `preconod`, SARIF import/export and CI-native outputs.
 
 ## Install
 
@@ -25,11 +28,18 @@ For the MCP server, install `precono-mcp` from
 {
   "mcpServers": {
     "precono": {
-      "command": "precono-mcp"
+      "command": "precono-mcp",
+      "args": ["--workspace", ".", "--config", ".precono/config.json"]
     }
   }
 }
 ```
+
+Add `--allow-write` only when the agent should be able to apply safe fixes
+after user confirmation; preview tools stay read-only. Workspace tools run
+only named checks from `.precono/config.json` (argv arrays, no shell) and are
+confined to the workspace root. Workflow CLI commands and MCP workspace tools
+require the Rust reference runtime 0.1.5+.
 
 ## Validation
 

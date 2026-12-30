@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "precono" / "SKILL.md"
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
-REQUIRED = ("name", "description")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+REQUIRED = ("name", "description", "license", "compatibility")
 
 
 def parse_frontmatter(text):
@@ -50,6 +51,17 @@ def main():
         errors.append("description exceeds 1024 characters")
     if not body.strip():
         errors.append("skill body is empty")
+    frontmatter = text[: text.find("\n---\n", 4)]
+    version_match = re.search(r"^\s+version:\s*[\"']?([^\"'\n]+)", frontmatter, re.M)
+    if not version_match or not SEMVER_RE.match(version_match.group(1).strip()):
+        errors.append("metadata.version must be a MAJOR.MINOR.PATCH version")
+    website_match = re.search(r"^\s+website:\s*[\"']?([^\"'\n]+)", frontmatter, re.M)
+    if not website_match or not website_match.group(1).strip().startswith("https://"):
+        errors.append("metadata.website must be an https URL")
+    if body.count("```") % 2 != 0:
+        errors.append("unbalanced fenced code blocks")
+    if re.search(r"(?<![a-z-])http://", body):
+        errors.append("skill body must use https:// links only")
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
