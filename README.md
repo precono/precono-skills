@@ -20,8 +20,9 @@ into your agent's skills directory.
 
 For the MCP server, install `precono-mcp` from
 [precono-rs releases](https://github.com/precono/precono-rs/releases)
-(`precono-mcp-<version>.mcpb` bundle or platform archives),
-`cargo binstall precono`, or the MCP Registry entry
+(`precono-mcp-<version>.mcpb` bundle or platform archives; on macOS/Linux
+`curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/install.sh | sh`
+is checksum-verified), `cargo binstall precono`, or the MCP Registry entry
 `io.github.precono/precono-mcp`, and point your MCP client at it:
 
 ```json

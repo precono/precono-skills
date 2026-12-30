@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+.
 metadata:
   author: Precono
-  version: "0.1.2"
+  version: "0.1.3"
   website: "https://www.precono.org/"
 ---
 
@@ -26,11 +26,15 @@ or wiring Precono into a CI, editor or agent workflow.
 
 ## Install
 
-- **Rust (recommended, includes all binaries)** — `cargo binstall precono` or
-  `cargo install precono`; installs `precono`, `preconod`, `precono-lsp` and
-  `precono-mcp`. Prebuilt archives for Linux, macOS and Windows are attached
-  to [precono-rs releases](https://github.com/precono/precono-rs/releases).
-  The workflow commands below are in Rust `precono` 0.1.5+.
+- **Rust (recommended, includes all binaries)** — on macOS and Linux run
+  `curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/install.sh | sh`
+  (verifies `SHA256SUMS` and installs into `~/.local/bin`), or use
+  `cargo binstall precono` / `cargo install precono`; all install `precono`,
+  `preconod`, `precono-lsp` and `precono-mcp`. Prebuilt archives for Linux,
+  macOS and Windows are attached to
+  [precono-rs releases](https://github.com/precono/precono-rs/releases), with
+  `SHA256SUMS`, a CycloneDX `sbom.json` and build-provenance attestations.
+  The workflow commands below are in Rust `precono` 0.1.6+.
 - **Ruby** — `gem install precono` (Ruby ≥ 3.2)
 - **Python** — `pip install precono` (stdlib-only, Python ≥ 3.9)
 - **TypeScript** — `npm install precono` (Node ≥ 22; also exposes
