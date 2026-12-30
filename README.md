@@ -36,10 +36,16 @@ For the MCP server, install `precono-mcp` from
 ```
 
 Add `--allow-write` only when the agent should be able to apply safe fixes
-after user confirmation; preview tools stay read-only. Workspace tools run
-only named checks from `.precono/config.json` (argv arrays, no shell) and are
-confined to the workspace root. Workflow CLI commands and MCP workspace tools
-require the Rust reference runtime 0.1.5+.
+after user confirmation; preview tools stay read-only. Add `--allow-exec`
+only after reviewing `.precono/config.json`: configured check execution is
+refused by default. Optionally pin the config with
+`--trusted-config-sha256 HASH`. Workspace tools run only named checks from
+`.precono/config.json` (argv arrays, no shell, scrubbed environment) and are
+confined to the workspace root. For remote use, `precono-mcp --http ADDR`
+serves stateless `POST /mcp` with bearer auth from `PRECONO_MCP_TOKEN` (or
+`--http-token-env`), `GET /healthz` and OAuth protected-resource metadata;
+terminate TLS at a reverse proxy. Workflow CLI commands and MCP workspace
+tools require the Rust reference runtime 0.1.6+.
 
 ## Validation
 
