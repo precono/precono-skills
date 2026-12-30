@@ -15,10 +15,11 @@ Install with your agent's skill manager (for example
 `npx skills add precono/precono-skills`), or copy `skills/precono/SKILL.md`
 into your agent's skills directory.
 
-For the MCP server, install `precono-mcp` (from
-[precono-rs releases](https://github.com/precono/precono-rs/releases),
-`cargo binstall precono`, or `docker run -i --rm ghcr.io/precono/precono-mcp:latest`)
-and point your MCP client at it:
+For the MCP server, install `precono-mcp` from
+[precono-rs releases](https://github.com/precono/precono-rs/releases)
+(`precono-mcp-<version>.mcpb` bundle or platform archives),
+`cargo binstall precono`, or the MCP Registry entry
+`io.github.precono/precono-mcp`, and point your MCP client at it:
 
 ```json
 {
