@@ -2,10 +2,10 @@
 name: precono
 description: Use Precono to validate, migrate, normalize, fix and report schema-grounded diagnostics and logging-channel messages across the precono CLI, precono-mcp MCP server, precono-lsp language server, preconod collector, baselines, redaction and CI-native outputs.
 license: MIT
-compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.5+.
+compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+.
 metadata:
   author: Precono
-  version: "0.1.1"
+  version: "0.1.2"
   website: "https://www.precono.org/"
 ---
 
@@ -95,6 +95,7 @@ precono profile trust signed-profile.json --trusted-keys trusted.json [--revoked
 precono fix --diff precono.json src/app.py
 precono fix --in-place precono.json src/app.py
 precono fix --in-place --verify lint --config .precono/config.json precono.json src/app.py
+precono repair --check lint --max-rounds 3 --config .precono/config.json
 ```
 
 - `validate` detects the document target from its fields (`diagnostic`,
@@ -104,9 +105,13 @@ precono fix --in-place --verify lint --config .precono/config.json precono.json 
   `artifact`, `element_id` → `pointer` + `pointer_scheme: "element-id"`,
   `span`/`line`/`column` → `range`).
 - `run` presets: `cargo-json`, `clippy`, `sarif`, `gcc`, `clang`, `eslint`,
-  `ruff`, `mypy`, `pyright`, `go-vet`. Commands are argv arrays, never shell
-  strings; the tool's exit status is preserved when parsing succeeds (parse,
-  usage and I/O errors exit `2`).
+  `ruff`, `mypy`, `pyright`, `go-vet`; checks may also use `"preset": "custom"`
+  with a declarative `adapter` (`format`: `json`/`jsonl`/`regex`, `fields`
+  dot-path or named-group mappings, optional `source`, `code_prefix`,
+  `default_severity`, `stream`). Commands are argv arrays, never shell strings;
+  configured checks run with a scrubbed environment (tokens/secrets are not
+  inherited); the tool's exit status is preserved when parsing succeeds
+  (parse, usage and I/O errors exit `2`).
 - `collect` and `report` accept `--baseline FILE` (only new content keys by
   default; add `--include-unchanged` to keep all), `--update-baseline FILE`,
   `--diff-out FILE`, `--changed-files FILE`, `--diff-base REF`
@@ -115,11 +120,15 @@ precono fix --in-place --verify lint --config .precono/config.json precono.json 
   `[redacted]`; `drop` omits messages above the boundary).
 - `fix` applies `Diagnostic.fix.edits` with Unicode scalar offsets; safe
   fixes by default, `--unsafe` opts into review-required fixes, `--in-place`
-  rewrites artifacts, `--diff` prints a unified diff preview without writing,
-  and `--in-place --verify CHECK` reruns a configured check and reports
+  rewrites artifacts transactionally (rollback on a failed later write),
+  `--diff` prints a unified diff preview without writing, and `--in-place
+  --verify CHECK` reruns a configured check and reports
   `{"verification": {"check", "resolved", "remaining", "new", ...}}`, exiting
-  `1` when remaining diagnostics match pre-fix keys.
-- Exit codes: `0` ok, `1` validation/parse error (or remaining verified
+  `1` when diagnostics remain or new regressions appear.
+- `repair --check NAME [--max-rounds N]` runs the configured check, applies
+  safe fixes transactionally, re-verifies and reports rounds/applied/resolved/
+  remaining/new; exit `1` if anything remains or regressed.
+- Exit codes: `0` ok, `1` validation/parse error (or remaining/new verified
   diagnostics), `2` usage/I/O error.
 
 Minimal `.precono/config.json` (shared by `precono run`, `fix --verify`,
@@ -157,9 +166,18 @@ and legacy `initialize` clients. Read-only client configuration:
 ```
 
 Add `--allow-write` only when the user wants the agent to apply fixes.
-Other server options: `--timeout SECONDS` (default 120), `--max-output-bytes N`,
+Add `--allow-exec` only after reviewing `.precono/config.json`: configured
+check execution is refused by default. Optionally pin the config with
+`--trusted-config-sha256 HASH` (repeatable; fails closed on mismatch). Other
+server options: `--timeout SECONDS` (default 120), `--max-output-bytes N`,
 `--profile FILE`, `--registry FILE`, `--max-classification LEVEL`,
 `--redaction-mode redact|drop`.
+
+Optional stateless HTTP transport: `--http ADDR` serves `POST /mcp`,
+`GET /healthz` and `GET /.well-known/oauth-protected-resource`. Require a
+bearer token from `--http-token-env` (default `PRECONO_MCP_TOKEN`) and
+terminate TLS at a reverse proxy; `--allow-unauthenticated-http` is an explicit
+local-only override.
 
 Install `precono-mcp` from the release archives, `cargo install precono`, or
 the universal `precono-mcp-<version>.mcpb` bundle on GitHub Releases (also
@@ -178,7 +196,8 @@ Tools exposed (deterministic name order):
 - `precono_ci_format` — GitHub annotations, JUnit, Checkstyle, Code Climate.
 - `precono_schema` — list or read embedded schema targets.
 - `precono_list_checks` — list configured checks from `.precono/config.json`.
-- `precono_collect` — run configured checks and/or ingest SARIF/annotations.
+- `precono_collect` — run configured checks and/or ingest SARIF/annotations
+  (requires server `--allow-exec`).
 - `precono_context` — budgeted agent context with optional baseline filtering.
 - `precono_preview_fix` — preview safe fix diffs without writing files.
 - `precono_apply_fix` — dry-run by default; writes only safe fixes and only
@@ -189,10 +208,15 @@ Tools exposed (deterministic name order):
 Workspace tools read only the configured project, confine paths to the
 workspace root (rejecting traversal and symlink escapes), execute only argv
 commands declared in `.precono/config.json` (never a shell or arbitrary
-command), and enforce timeout and output caps.
+command), require `--allow-exec` for execution, and enforce timeout and output
+caps. Every tool declares a precise JSON Schema output schema; execution
+errors return `isError: true` with a PS 0003 `Diagnostics` payload
+(`MCP_TOOL_ERROR`) in `structuredContent`.
 
-Resources: `precono://schema/0.3/<target>` for every embedded schema,
-vocabulary and manifest document.
+Prompts (`prompts/list`, `prompts/get`): `precono_triage` and
+`precono_repair` encode the safe workflow. Resources:
+`precono://schema/0.3/<target>` for every embedded schema, vocabulary and
+manifest document.
 
 ### Editor
 
@@ -217,7 +241,9 @@ associates `*.precono.json` and `precono.json` automatically.
   `preconod` sinks.
 - GitHub Action (`precono/precono-rs`): `mode: collect` runs configured checks
   or ingests `from` artifacts and writes diagnostics, annotations, job summary,
-  SARIF and optional fix preview/baseline artifacts.
+  SARIF and optional fix preview/baseline artifacts. Inputs
+  `max-classification` and `redaction-mode` enforce the boundary; downloaded
+  release archives are checksum-verified against `SHA256SUMS`.
 
 ### `preconod`
 
@@ -227,18 +253,23 @@ and fans out to `text://`, `jsonl://`, `sarif://`, `otlp://`, `agent://`,
 `github-annotations://`, `junit://`, `checkstyle://`, `codeclimate://`,
 `otlp-http://` and `otlp-proto://` sinks. Classification flags:
 `--max-classification LEVEL`, `--redaction-mode redact|drop`,
-`--sink-clearance URI=LEVEL` (repeatable). `--dry-run`, `--explain` and
-`--metrics-json FILE` aid debugging (`redacted` and `classification_dropped`
-are counted in metrics).
+`--sink-clearance URI=LEVEL` (repeatable). `--http-retries N`,
+`--http-retry-delay-ms N` and repeatable `--http-header NAME=VALUE` control
+OTLP HTTP/protobuf delivery (retries connect/timeout and 429/5xx with backoff;
+headers apply per request). `--dry-run`, `--explain` and `--metrics-json FILE`
+aid debugging (`redacted` and `classification_dropped` are counted in metrics).
 
 ## Typical agent workflows
 
 - **Triage a repo**: read `.precono/config.json`, call `precono_list_checks`,
-  then `precono_collect` (optionally with a baseline) and `precono_context`
-  with a token budget.
+  then (after reviewing config and enabling `--allow-exec` if consented)
+  `precono_collect` and `precono_context` with a token budget; or use prompt
+  `precono_triage`.
 - **Repair safely**: `precono_preview_fix` → ask the user before any write →
   if the server has `--allow-write` and the user consents, `precono_apply_fix`
-  → `precono_verify`; report resolved/remaining/new counts.
+  → `precono_verify`; report resolved/remaining/new counts (new regressions
+  are failures). CLI equivalent: `precono repair --check NAME` or `precono fix
+  --in-place --verify CHECK`.
 - **CI reduction**: `precono run` or `precono collect --from sarif`, then
   `precono report` with `--baseline` and `--changed-files` (or `--diff-base`)
   to focus annotations on new diagnostics in the change set.
@@ -271,7 +302,12 @@ are counted in metrics).
   workspace root; never follow paths that escape it or symlink out of it.
 - Never invoke arbitrary commands. `precono run` and MCP workspace tools run
   only argv commands declared by the user in `.precono/config.json`; never
-  construct a shell string from diagnostic text.
+  construct a shell string from diagnostic text. Configured checks are
+  repository-controlled code: review them before running, and enable MCP
+  `--allow-exec` only with user consent. Check processes get a scrubbed
+  environment; never pass secrets through them or re-add tokens to args.
+- Pin untrusted workspace configs with `--trusted-config-sha256 HASH`; a
+  mismatch must fail closed. Do not bypass the hash check.
 - Write consent: never enable `--allow-write`, pass `--in-place`, or apply a
   fix without the user's explicit confirmation. Always preview first with
   `precono fix --diff` or `precono_preview_fix`.
@@ -281,5 +317,11 @@ are counted in metrics).
 - Never exfiltrate secret-classified content. Keep classification and
   `--max-classification`/`--redaction-mode`/`--sink-clearance` boundaries
   intact; do not downgrade labels to read or forward protected fields.
+  Redaction covers message, notes, description, metadata/attributes (keys and
+  values), related messages, location context and removes fix payloads; do not
+  reconstruct hidden fields from side channels.
+- For HTTP MCP transport, require bearer authentication (`PRECONO_MCP_TOKEN` or
+  `--http-token-env`) and TLS at a reverse proxy; never use
+  `--allow-unauthenticated-http` on shared networks.
 - Keep `profile_digest` pinning: verify signed profiles against trusted
   profiles/index digests before trusting them.
