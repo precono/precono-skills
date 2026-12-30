@@ -85,7 +85,7 @@ and legacy `initialize` clients. Typical client configuration:
 }
 ```
 
-Or run the OCI image: `docker run -i --rm ghcr.io/precono/precono-mcp:latest`.
+Install `precono-mcp` from the release archives, `cargo install precono`, or the universal `precono-mcp-<version>.mcpb` bundle on GitHub Releases (also published in the MCP Registry as `io.github.precono/precono-mcp`).
 
 Tools exposed:
 
