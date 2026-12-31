@@ -2,10 +2,10 @@
 name: precono
 description: Use Precono to validate, migrate, normalize, fix and report schema-grounded diagnostics and logging-channel messages across the precono CLI, precono-mcp MCP server, precono-lsp language server, preconod collector, baselines, redaction and CI-native outputs.
 license: MIT
-compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+.
+compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+, and init/doctor require 0.1.7+.
 metadata:
   author: Precono
-  version: "0.1.3"
+  version: "0.1.4"
   website: "https://www.precono.org/"
 ---
 
@@ -34,7 +34,8 @@ or wiring Precono into a CI, editor or agent workflow.
   macOS and Windows are attached to
   [precono-rs releases](https://github.com/precono/precono-rs/releases), with
   `SHA256SUMS`, a CycloneDX `sbom.json` and build-provenance attestations.
-  The workflow commands below are in Rust `precono` 0.1.6+.
+  The workflow commands below are in Rust `precono` 0.1.6+; `precono init`
+  and `precono doctor` are in 0.1.7+.
 - **Ruby** — `gem install precono` (Ruby ≥ 3.2)
 - **Python** — `pip install precono` (stdlib-only, Python ≥ 3.9)
 - **TypeScript** — `npm install precono` (Node ≥ 22; also exposes
@@ -47,6 +48,7 @@ or wiring Precono into a CI, editor or agent workflow.
 | Need | Use |
 |---|---|
 | Validate / migrate / fix files from a shell or CI | `precono` CLI |
+| Scaffold and validate `.precono/config.json` | `precono init` / `precono doctor` |
 | Normalize compiler/linter output or ingest SARIF/annotations | `precono run` / `precono collect --from` |
 | Baseline/delta, annotations, JUnit, SARIF, OTLP reports | `precono report` |
 | Give an LLM agent schema-grounded tools and safe repair | `precono-mcp` over stdio |
@@ -71,6 +73,10 @@ precono version
 Workflow commands (Rust reference runtime 0.1.5+):
 
 ```sh
+# Scaffold project checks and validate the setup (Rust 0.1.7+).
+precono init
+precono doctor --json
+
 # Run a tool without a shell and normalize its output.
 precono run --preset cargo-json -- cargo check --message-format=json
 precono run --preset ruff -- ruff check --output-format json .
@@ -102,6 +108,11 @@ precono fix --in-place --verify lint --config .precono/config.json precono.json 
 precono repair --check lint --max-rounds 3 --config .precono/config.json
 ```
 
+- `init` detects Cargo, Python, Node and Go projects into a validated
+  `.precono/config.json` (or accepts repeatable `--preset` names), refuses to
+  overwrite without `--force`, and includes `.precono/baseline.json`;
+  `doctor` validates the config, check working directories, command lookup on
+  `PATH` and baseline status, exiting `1` on errors (`--json` for machines).
 - `validate` detects the document target from its fields (`diagnostic`,
   `diagnostics`, `stream_envelope`, `log_event`, `channel`, `provenance`,
   `policy`) and prints `/pointer [keyword]` violations.
