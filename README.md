@@ -38,7 +38,10 @@ is checksum-verified), `cargo binstall precono`, or the MCP Registry entry
 
 Rust 0.1.7+ also provides `precono init` to detect project checks into a
 validated `.precono/config.json` and `precono doctor` to verify the config,
-check commands and baseline status.
+check commands and baseline status; 0.1.8+ adds
+`precono completions bash|zsh|fish|powershell`. Install with Homebrew
+(`brew install precono/tap/precono`), Scoop (bucket
+`https://github.com/precono/scoop-bucket`) or the release installer.
 
 Add `--allow-write` only when the agent should be able to apply safe fixes
 after user confirmation; preview tools stay read-only. Add `--allow-exec`

@@ -2,10 +2,10 @@
 name: precono
 description: Use Precono to validate, migrate, normalize, fix and report schema-grounded diagnostics and logging-channel messages across the precono CLI, precono-mcp MCP server, precono-lsp language server, preconod collector, baselines, redaction and CI-native outputs.
 license: MIT
-compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+, and init/doctor require 0.1.7+.
+compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+, init/doctor require 0.1.7+, and shell completions require 0.1.8+.
 metadata:
   author: Precono
-  version: "0.1.4"
+  version: "0.1.5"
   website: "https://www.precono.org/"
 ---
 
@@ -35,7 +35,10 @@ or wiring Precono into a CI, editor or agent workflow.
   [precono-rs releases](https://github.com/precono/precono-rs/releases), with
   `SHA256SUMS`, a CycloneDX `sbom.json` and build-provenance attestations.
   The workflow commands below are in Rust `precono` 0.1.6+; `precono init`
-  and `precono doctor` are in 0.1.7+.
+  and `precono doctor` are in 0.1.7+, and `precono completions` is in 0.1.8+.
+  Homebrew (`brew install precono/tap/precono`) and Scoop
+  (`scoop bucket add precono https://github.com/precono/scoop-bucket` then
+  `scoop install precono`) packages are also available.
 - **Ruby** — `gem install precono` (Ruby ≥ 3.2)
 - **Python** — `pip install precono` (stdlib-only, Python ≥ 3.9)
 - **TypeScript** — `npm install precono` (Node ≥ 22; also exposes
@@ -76,6 +79,7 @@ Workflow commands (Rust reference runtime 0.1.5+):
 # Scaffold project checks and validate the setup (Rust 0.1.7+).
 precono init
 precono doctor --json
+precono completions bash > ~/.local/share/bash-completion/completions/precono
 
 # Run a tool without a shell and normalize its output.
 precono run --preset cargo-json -- cargo check --message-format=json
