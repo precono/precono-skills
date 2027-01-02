@@ -2,10 +2,10 @@
 name: precono
 description: Use Precono to validate, migrate, normalize, fix and report schema-grounded diagnostics and logging-channel messages across the precono CLI, precono-mcp MCP server, precono-lsp language server, preconod collector, baselines, redaction and CI-native outputs.
 license: MIT
-compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools) require the Rust reference runtime 0.1.6+, init/doctor require 0.1.7+, and shell completions require 0.1.8+.
+compatibility: Requires a precono CLI, precono-mcp or precono-lsp (Rust, Ruby, Python, TypeScript or Go runtimes 0.3.0+); workflow commands (run, report, profile, repair, baseline/redaction, verified fix and MCP workspace tools), init/doctor and shell completions require the Rust reference runtime 0.3.0+.
 metadata:
   author: Precono
-  version: "0.1.5"
+  version: "0.3.0"
   website: "https://www.precono.org/"
 ---
 
@@ -34,13 +34,13 @@ or wiring Precono into a CI, editor or agent workflow.
   macOS and Windows are attached to
   [precono-rs releases](https://github.com/precono/precono-rs/releases), with
   `SHA256SUMS`, a CycloneDX `sbom.json` and build-provenance attestations.
-  The workflow commands below are in Rust `precono` 0.1.6+; `precono init`
-  and `precono doctor` are in 0.1.7+, and `precono completions` is in 0.1.8+.
+  The workflow commands below, `precono init` and `precono doctor`, and
+  `precono completions` are in Rust `precono` 0.3.0+.
   Homebrew (`brew install precono/tap/precono`) and Scoop
   (`scoop bucket add precono https://github.com/precono/scoop-bucket` then
   `scoop install precono`) packages are also available.
-- **Ruby** — `gem install precono` (Ruby ≥ 3.2)
-- **Python** — `pip install precono` (stdlib-only, Python ≥ 3.9)
+- **Ruby** — `gem install precono` (Ruby 3.1–4.1)
+- **Python** — `pip install precono` (Python ≥ 3.9)
 - **TypeScript** — `npm install precono` (Node ≥ 22; also exposes
   `precono/browser`)
 - **Go** — `go get github.com/precono/precono-go` or
@@ -73,10 +73,10 @@ precono schema [NAME]
 precono version
 ```
 
-Workflow commands (Rust reference runtime 0.1.5+):
+Workflow commands (Rust reference runtime 0.3.0+):
 
 ```sh
-# Scaffold project checks and validate the setup (Rust 0.1.7+).
+# Scaffold project checks and validate the setup (Rust 0.3.0+).
 precono init
 precono doctor --json
 precono completions bash > ~/.local/share/bash-completion/completions/precono
