@@ -36,9 +36,9 @@ is checksum-verified), `cargo binstall precono`, or the MCP Registry entry
 }
 ```
 
-Rust 0.1.7+ also provides `precono init` to detect project checks into a
-validated `.precono/config.json` and `precono doctor` to verify the config,
-check commands and baseline status; 0.1.8+ adds
+Rust 0.3.0+ provides `precono init` to detect project checks into a
+validated `.precono/config.json`, `precono doctor` to verify the config,
+check commands and baseline status, and
 `precono completions bash|zsh|fish|powershell`. Install with Homebrew
 (`brew install precono/tap/precono`), Scoop (bucket
 `https://github.com/precono/scoop-bucket`) or the release installer.
@@ -53,7 +53,7 @@ confined to the workspace root. For remote use, `precono-mcp --http ADDR`
 serves stateless `POST /mcp` with bearer auth from `PRECONO_MCP_TOKEN` (or
 `--http-token-env`), `GET /healthz` and OAuth protected-resource metadata;
 terminate TLS at a reverse proxy. Workflow CLI commands and MCP workspace
-tools require the Rust reference runtime 0.1.6+.
+tools require the Rust reference runtime 0.3.0+.
 
 ## Validation
 
